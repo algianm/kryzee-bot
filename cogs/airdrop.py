@@ -18,6 +18,21 @@ class Airdrop(commands.Cog):
             'airdropalert': 'https://airdropalert.com/',
         }
 
+    async def cog_check(self, ctx):
+        """Role check for all airdrop commands"""
+        user_roles = [r.name for r in ctx.author.roles]
+        if any(r in user_roles for r in ['👑 Owner', '🛡️ Admin', '🔨 Moderator']):
+            return True
+        if any(r in user_roles for r in ['🪙 Airdrop Hunter', '💰 Crypto Whale', '💎 VIP']):
+            return True
+        embed = discord.Embed(
+            title='🔒 Akses Ditolak',
+            description='Lu perlu punya role **🪙 Airdrop Hunter**, **💰 Crypto Whale**, atau **💎 VIP** buat akses kategori Airdrop.\n\nDapatkan role di **#🎫-roles**',
+            color=discord.Color.red()
+        )
+        await ctx.send(embed=embed)
+        return False
+
     @commands.hybrid_command(name='airdrop', aliases=['ad', 'air'])
     async def airdrop(self, ctx, action: str = 'list', *, name: str = None):
         """🪙 Info airdrop. k!airdrop list / k!airdrop add "ProjectX" / k!airdrop search "solana" """

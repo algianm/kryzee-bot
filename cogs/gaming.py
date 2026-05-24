@@ -13,6 +13,24 @@ class Gaming(commands.Cog):
         self.bot = bot
         self.mabar_sessions = {}  # channel_id -> {game, host, players, max_players, time}
         self.tournaments = {}
+
+    async def cog_check(self, ctx):
+        """Role check for all gaming commands"""
+        user_roles = [r.name for r in ctx.author.roles]
+        # Always allow Owner, Admin, Moderator
+        if any(r in user_roles for r in ['👑 Owner', '🛡️ Admin', '🔨 Moderator']):
+            return True
+        # Check gaming-specific roles
+        if any(r in user_roles for r in ['🎮 Pro Gamer', '💎 VIP']):
+            return True
+        # Deny access
+        embed = discord.Embed(
+            title='🔒 Akses Ditolak',
+            description='Lu perlu punya role **🎮 Pro Gamer** atau **💎 VIP** buat akses kategori Gaming.\n\nDapatkan role di **#🎫-roles**',
+            color=discord.Color.red()
+        )
+        await ctx.send(embed=embed)
+        return False
         self.game_stats = {}  # user_id -> {game: {wins, losses, games}}
 
     # ─── Mabar Finder ───────────────────────────────

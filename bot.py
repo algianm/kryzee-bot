@@ -26,7 +26,40 @@ logging.basicConfig(
 )
 logger = logging.getLogger('KRYZEE')
 
-# ─── Bot Setup ─────────────────────────────────────────
+# ─── Role-Based Category Access ─────────────────────────
+# Only users with matching role can use commands in these categories
+ROLE_ACCESS = {
+    'Crypto': ['💰 CRYPTO HOLDER', '🪙 CRYPTO TRADER', '👑 Owner', '🛡️ Admin', '🔨 Moderator'],
+    'Gaming': ['🎮 GAMER', '🕹️ PRO PLAYER', '👑 Owner', '🛡️ Admin', '🔨 Moderator'],
+    'Signals': ['💰 CRYPTO HOLDER', '🪙 CRYPTO TRADER', '👑 Owner', '🛡️ Admin', '🔨 Moderator'],
+    'Airdrop': ['💰 CRYPTO HOLDER', '🪙 CRYPTO TRADER', '👑 Owner', '🛡️ Admin', '🔨 Moderator'],
+    'TwitterAlpha': ['💰 CRYPTO HOLDER', '🪙 CRYPTO TRADER', '👑 Owner', '🛡️ Admin', '🔨 Moderator'],
+}
+
+def check_role_access(category):
+    """Decorator to restrict command access by role"""
+    async def predicate(ctx):
+        # Always allow Owner, Admin, Moderator
+        user_roles = [r.name for r in ctx.author.roles]
+        allowed = ROLE_ACCESS.get(category, [])
+        
+        # Check if user has any allowed role
+        for role in user_roles:
+            if role in allowed:
+                return True
+        
+        # If no matching role, send error
+        allowed_roles = ', '.join(ROLE_ACCESS.get(category, []))
+        embed = discord.Embed(
+            title='🔒 Akses Ditolak',
+            description=f'Lu perlu punya salah satu role ini buat akses kategori **{category}**:\n\n{allowed_roles}',
+            color=discord.Color.red()
+        )
+        embed.set_footer(text='Dapatkan role di #🎫-roles atau hubungi Admin')
+        await ctx.send(embed=embed)
+        return False
+    
+    return commands.check(predicate)
 intents = discord.Intents.default()
 intents.members = True
 intents.message_content = True

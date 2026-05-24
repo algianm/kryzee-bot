@@ -14,6 +14,22 @@ class CryptoSignals(commands.Cog):
 
     def __init__(self, bot):
         self.bot = bot
+        self.allowed_roles = ['💰 CRYPTO HOLDER', '🪙 CRYPTO TRADER', '👑 Owner', '🛡️ Admin', '🔨 Moderator']
+
+    async def cog_check(self, ctx):
+        """Role check for all signals commands"""
+        user_roles = [r.name for r in ctx.author.roles]
+        if any(r in user_roles for r in ['👑 Owner', '🛡️ Admin', '🔨 Moderator']):
+            return True
+        if any(r in user_roles for r in ['💰 Crypto Whale', '🪙 Airdrop Hunter', '💎 VIP']):
+            return True
+        embed = discord.Embed(
+            title='🔒 Akses Ditolak',
+            description='Lu perlu punya role **💰 Crypto Whale**, **🪙 Airdrop Hunter**, atau **💎 VIP** buat akses kategori Signals.\n\nDapatkan role di **#🎫-roles**',
+            color=discord.Color.red()
+        )
+        await ctx.send(embed=embed)
+        return False
         self.session = None
         self.signal_channel_file = 'data/signal_channel.json'
         self.signal_channel_id = self._load_channel_id()

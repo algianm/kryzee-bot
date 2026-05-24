@@ -18,6 +18,21 @@ class TwitterAlpha(commands.Cog):
         self.session = None
         self.alpha_channel_file = 'data/alpha_channel.json'
         self.alpha_channel_id = self._load_channel_id()
+
+    async def cog_check(self, ctx):
+        """Role check for all twitter alpha commands"""
+        user_roles = [r.name for r in ctx.author.roles]
+        if any(r in user_roles for r in ['👑 Owner', '🛡️ Admin', '🔨 Moderator']):
+            return True
+        if any(r in user_roles for r in ['💰 Crypto Whale', '🪙 Airdrop Hunter', '💎 VIP']):
+            return True
+        embed = discord.Embed(
+            title='🔒 Akses Ditolak',
+            description='Lu perlu punya role **💰 Crypto Whale**, **🪙 Airdrop Hunter**, atau **💎 VIP** buat akses kategori Twitter Alpha.\n\nDapatkan role di **#🎫-roles**',
+            color=discord.Color.red()
+        )
+        await ctx.send(embed=embed)
+        return False
         self.tracked_accounts_file = 'data/tracked_accounts.json'
         self.tracked_accounts = self._load_tracked_accounts()
         self.last_check_file = 'data/last_twitter_check.json'

@@ -13,6 +13,25 @@ class Crypto(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self.portfolios = {}
+        self.allowed_roles = ['💰 CRYPTO HOLDER', '🪙 CRYPTO TRADER', '👑 Owner', '🛡️ Admin', '🔨 Moderator']
+
+    async def cog_check(self, ctx):
+        """Role check for all crypto commands"""
+        user_roles = [r.name for r in ctx.author.roles]
+        # Always allow Owner, Admin, Moderator
+        if any(r in user_roles for r in ['👑 Owner', '🛡️ Admin', '🔨 Moderator']):
+            return True
+        # Check crypto-specific roles
+        if any(r in user_roles for r in ['💰 Crypto Whale', '🪙 Airdrop Hunter', '💎 VIP']):
+            return True
+        # Deny access
+        embed = discord.Embed(
+            title='🔒 Akses Ditolak',
+            description='Lu perlu punya role **💰 Crypto Whale**, **🪙 Airdrop Hunter**, atau **💎 VIP** buat akses kategori Crypto.\n\nDapatkan role di **#🎫-roles**',
+            color=discord.Color.red()
+        )
+        await ctx.send(embed=embed)
+        return False
         self.alerts = {}
         self.price_cache = {}
         self.cache_time = None
